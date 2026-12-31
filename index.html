@@ -22,20 +22,22 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="preload" as="image" href="./splash-mark.png">
-<style>#abertura{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#f6eee0;pointer-events:none;animation:abertura-sai .32s ease .95s forwards}
-#abertura img{width:min(42vw,168px);height:auto;animation:abertura-marca .6s cubic-bezier(.2,.9,.25,1.15) both}
-#abertura .ab-titulo{font-family:'EB Garamond',Georgia,serif;font-size:42px;font-weight:560;line-height:1;color:#3d2b23;animation:abertura-texto .55s ease .18s both}
-#abertura .ab-sub{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:19px;color:#8a6a58;animation:abertura-texto .55s ease .3s both}
-@keyframes abertura-marca{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
-@keyframes abertura-texto{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+<style>#abertura{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f6eee0;pointer-events:none;animation:abertura-sai .5s cubic-bezier(.4,0,.2,1) 1.2s forwards}
+#abertura img{width:104px;height:auto;opacity:0;animation:abertura-marca .8s cubic-bezier(.22,1,.36,1) .05s forwards}
+#abertura .ab-regua{width:30px;height:1px;margin:22px 0 16px;background:#e86450;opacity:0;transform:scaleX(.4);animation:abertura-regua .8s cubic-bezier(.22,1,.36,1) .3s forwards}
+#abertura .ab-titulo{font-family:'EB Garamond',Georgia,serif;font-size:36px;font-weight:560;line-height:1.05;letter-spacing:.01em;color:#3d2b23;opacity:0;animation:abertura-texto .8s cubic-bezier(.22,1,.36,1) .38s forwards}
+#abertura .ab-sub{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:17px;color:#8a6a58;margin-top:7px;opacity:0;animation:abertura-texto .8s cubic-bezier(.22,1,.36,1) .52s forwards}
+@keyframes abertura-marca{from{opacity:0;transform:translateY(10px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes abertura-regua{from{opacity:0;transform:scaleX(.4)}to{opacity:.85;transform:scaleX(1)}}
+@keyframes abertura-texto{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes abertura-sai{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#abertura{display:none}}</style>
 <script src="./local-api.js"></script>
 <link rel="stylesheet" href="./assets/index-nkvtv2d7.css">
 </head>
 <body>
-<div id="abertura" aria-hidden="true"><img src="./splash-mark.png" alt=""><div class="ab-titulo">Biblioteca</div><div class="ab-sub">sua estante, suas leituras</div></div>
-<script>setTimeout(function(){var a=document.getElementById('abertura');if(a)a.remove()},1400)</script>
+<div id="abertura" aria-hidden="true"><img src="./splash-mark.png" alt=""><div class="ab-regua"></div><div class="ab-titulo">Biblioteca</div><div class="ab-sub">sua estante, suas leituras</div></div>
+<script>setTimeout(function(){var a=document.getElementById('abertura');if(a)a.remove()},1750)</script>
 <div data-generated-space-root=""></div>
 <script type="module" src="./assets/index-1xxt7y51.js"></script>
 </body>
