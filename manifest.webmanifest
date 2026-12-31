@@ -1,0 +1,33 @@
+{
+  "name": "Biblioteca",
+  "short_name": "Biblioteca",
+  "lang": "pt-BR",
+  "description": "Sua biblioteca virtual: livros lidos, lendo e quero ler, prateleiras, listas e leitor de PDF, EPUB e TXT. Grátis, login opcional — apoie o projeto se quiser.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cf4a2d",
+  "theme_color": "#cf4a2d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
