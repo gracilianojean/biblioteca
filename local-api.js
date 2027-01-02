@@ -3,7 +3,8 @@
  * No espaço, ele chama POST ./actions; aqui interceptamos essa chamada
  * e executamos as mesmas ações localmente, com os dados guardados no
  * IndexedDB do aparelho (livros, prateleiras, listas, arquivos do
- * leitor, marcadores, perfil, amigos e dias de leitura).
+ * leitor, marcadores, perfil (com metas de leitura), amigos e dias
+ * de leitura).
  * Busca de livros e foto de autor continuam online (Open Library,
  * Google Books e Wikipedia), como no espaço.
  */
@@ -49,9 +50,14 @@
     return {
       seq: { book: 0, shelf: 0, list: 0, file: 0, bookmark: 0, friend: 0, friendBook: 0 },
       books: [], authors: [], shelves: [], lists: [], files: [], bookmarks: [],
-      profile: { displayName: "", username: "", avatarUrl: null, shelfBookIds: [] },
+      profile: { displayName: "", username: "", avatarUrl: null, shelfBookIds: [],
+        annualGoalBooks: null, weeklyGoalDays: null },
       friends: [], readingDays: [],
     };
+  }
+  /* Meta válida: inteiro na faixa, ou null (sem meta). Igual ao servidor. */
+  function validGoal(value, max) {
+    return Number.isInteger(value) && value >= 1 && value <= max ? value : null;
   }
   var stateCache = null;
   var queue = Promise.resolve();
@@ -59,6 +65,12 @@
     if (stateCache) return Promise.resolve(stateCache);
     return kvGet("state").then(function (saved) {
       stateCache = saved && typeof saved === "object" ? Object.assign(emptyState(), saved) : emptyState();
+      /* Estados antigos (pré-metas) não têm annualGoalBooks/weeklyGoalDays
+         no perfil: completa sem tocar nos demais dados guardados. */
+      stateCache.profile = Object.assign(emptyState().profile, stateCache.profile || {});
+      stateCache.profile.annualGoalBooks = validGoal(stateCache.profile.annualGoalBooks, 1000);
+      stateCache.profile.weeklyGoalDays = validGoal(stateCache.profile.weeklyGoalDays, 7);
+      if (!Array.isArray(stateCache.profile.shelfBookIds)) stateCache.profile.shelfBookIds = [];
       return stateCache;
     }).catch(function () {
       stateCache = emptyState();
@@ -395,6 +407,8 @@
           profile: {
             displayName: st.profile.displayName, username: st.profile.username,
             avatarUrl: st.profile.avatarUrl,
+            annualGoalBooks: validGoal(st.profile.annualGoalBooks, 1000),
+            weeklyGoalDays: validGoal(st.profile.weeklyGoalDays, 7),
             shelfBookIds: st.profile.shelfBookIds.filter(function (id) { return findBook(st, id); }),
           },
           friends: st.friends.slice().sort(function (a, b) { return a.id - b.id; }).map(function (f) {
@@ -725,6 +739,22 @@
       });
     },
 
+    updateGoals: function (args) {
+      return withState(function (st) {
+        var annual = args.annualGoalBooks == null ? null : args.annualGoalBooks;
+        var weekly = args.weeklyGoalDays == null ? null : args.weeklyGoalDays;
+        if (annual !== null && validGoal(annual, 1000) === null) {
+          throw new Error("A meta do ano precisa ser de 1 a 1000 livros.");
+        }
+        if (weekly !== null && validGoal(weekly, 7) === null) {
+          throw new Error("A meta da semana precisa ser de 1 a 7 dias.");
+        }
+        st.profile.annualGoalBooks = annual;
+        st.profile.weeklyGoalDays = weekly;
+        return { ok: true };
+      });
+    },
+
     addFriend: function (args) {
       return withState(function (st) {
         var friend = {
@@ -854,6 +884,8 @@
           }),
           profile: {
             displayName: st.profile.displayName, username: st.profile.username,
+            annualGoalBooks: validGoal(st.profile.annualGoalBooks, 1000),
+            weeklyGoalDays: validGoal(st.profile.weeklyGoalDays, 7),
             shelfBookTitles: st.profile.shelfBookIds
               .map(function (id) { return bookTitle.get(id); }).filter(Boolean),
           },
@@ -955,6 +987,14 @@
           }
           if (args.mode === "replace" || !st.profile.username) {
             st.profile.username = args.profile.username || "";
+          }
+          /* Metas do backup: substituir sempre; mesclar só preenche
+             a meta que ainda estiver vazia (igual ao servidor). */
+          if (args.mode === "replace" || st.profile.annualGoalBooks == null) {
+            st.profile.annualGoalBooks = validGoal(args.profile.annualGoalBooks, 1000);
+          }
+          if (args.mode === "replace" || st.profile.weeklyGoalDays == null) {
+            st.profile.weeklyGoalDays = validGoal(args.profile.weeklyGoalDays, 7);
           }
           var shelfIds = Array.from(new Set((args.profile.shelfBookTitles || [])
             .map(function (t) { return bookIdByTitle.get(String(t).toLowerCase()); })
